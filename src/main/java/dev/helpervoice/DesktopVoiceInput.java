@@ -26,6 +26,7 @@ public final class DesktopVoiceInput implements AutoCloseable {
     private final MinecraftClient client;
     private final Consumer<String> statusListener;
     private volatile boolean running;
+    private volatile boolean wakeArmed;
     private TargetDataLine microphone;
     private Thread worker;
     private Model model;
@@ -87,14 +88,22 @@ public final class DesktopVoiceInput implements AutoCloseable {
     private void handleTranscript(String transcript) {
         String normalized = transcript.toLowerCase(Locale.ROOT);
         int wakeIndex = normalized.indexOf(WAKE_PHRASE);
-        if (wakeIndex < 0) return;
+        String command;
 
-        String command = transcript.substring(wakeIndex + WAKE_PHRASE.length()).trim();
-        if (command.isEmpty()) {
-            status("Wake phrase heard. Say a command.");
+        if (wakeIndex >= 0) {
+            wakeArmed = true;
+            command = transcript.substring(wakeIndex + WAKE_PHRASE.length()).trim();
+            if (command.isEmpty()) {
+                status("Wake phrase heard. Listening for your command.");
+                return;
+            }
+        } else if (wakeArmed) {
+            command = transcript.trim();
+        } else {
             return;
         }
 
+        wakeArmed = false;
         client.execute(() -> {
             String reply = HelperVoiceCommands.execute(command);
             status("Heard: " + command + " — " + reply);
