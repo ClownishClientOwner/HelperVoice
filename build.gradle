@@ -15,6 +15,12 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Offline speech recognition. The model is installed locally by the player.
+    implementation("com.alphacephei:vosk:0.3.45")
+    include(implementation("com.alphacephei:vosk:0.3.45"))
+    implementation("net.java.dev.jna:jna:5.7.0")
+    include(implementation("net.java.dev.jna:jna:5.7.0"))
 }
 
 processResources {
