@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "helpervoice",
+  "version": "${version}",
+  "name": "HelperVoice",
+  "description": "An offline-first voice assistant framework for Minecraft Java Edition.",
+  "authors": ["ClownishClientOwner"],
+  "environment": "client",
+  "entrypoints": { "client": ["dev.helpervoice.HelperVoiceClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
