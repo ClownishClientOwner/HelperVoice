@@ -97,6 +97,14 @@ public final class HelperVoiceActions {
         String value = name.trim().toLowerCase(Locale.ROOT)
             .replace(' ', '_')
             .replace('-', '_');
+        value = value.replaceFirst("^(?:a|an)_", "");
+        if (value.endsWith("_logs")) value = value.substring(0, value.length() - 1);
+        else if (value.endsWith("_diamonds")) value = value.substring(0, value.length() - 1);
+        else if (value.endsWith("ies")) value = value.substring(0, value.length() - 3) + "y";
+        else if (value.endsWith("oes")) value = value.substring(0, value.length() - 2);
+        else if (value.endsWith("s") && !value.endsWith("ss") && !value.endsWith("us") && !value.endsWith("is")) {
+            value = value.substring(0, value.length() - 1);
+        }
         if (!value.contains(":")) value = "minecraft:" + value;
         return value;
     }
