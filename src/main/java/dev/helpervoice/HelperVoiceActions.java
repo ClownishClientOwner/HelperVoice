@@ -48,7 +48,7 @@ public final class HelperVoiceActions {
             var playerId = client.player.getUuid();
             server.execute(() -> {
                 ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
-                if (player != null) ((ServerWorld) player.getWorld()).setTimeOfDay(1000L);
+                if (player != null) ((ServerWorld) player.getEntityWorld()).setTimeOfDay(1000L);
             });
             return "Setting the in-game time to day.";
         }
@@ -57,7 +57,7 @@ public final class HelperVoiceActions {
             var playerId = client.player.getUuid();
             server.execute(() -> {
                 ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
-                if (player != null) ((ServerWorld) player.getWorld()).setWeather(0, 6000, false, false);
+                if (player != null) ((ServerWorld) player.getEntityWorld()).setWeather(0, 6000, false, false);
             });
             return "Clearing the weather.";
         }
@@ -133,8 +133,8 @@ public final class HelperVoiceActions {
             var playerId = client.player.getUuid();
             server.execute(() -> {
                 ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
-                if (player != null && ((ServerWorld) player.getWorld()).getWorldBorder().contains(target)) {
-                    ((ServerWorld) player.getWorld()).setBlockState(target, block.getDefaultState());
+                if (player != null && ((ServerWorld) player.getEntityWorld()).getWorldBorder().contains(target)) {
+                    ((ServerWorld) player.getEntityWorld()).setBlockState(target, block.getDefaultState());
                 }
             });
             return "Placing " + blockName + ".";
@@ -151,11 +151,8 @@ public final class HelperVoiceActions {
             server.execute(() -> {
                 ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
                 if (player != null) {
-                    Entity entity = type.create(((ServerWorld) player.getWorld()));
-                    if (entity != null) {
-                        entity.refreshPositionAndAngles(player.getX() + 1.5, player.getY(), player.getZ(), player.getYaw(), 0);
-                        ((ServerWorld) player.getWorld()).spawnEntity(entity);
-                    }
+                    BlockPos spawnPos = player.getBlockPos().east();
+                    type.spawn(player.getEntityWorld(), spawnPos, SpawnReason.COMMAND);
                 }
             });
             return "Summoning " + entityName + ".";
