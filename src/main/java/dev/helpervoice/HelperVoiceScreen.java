@@ -16,8 +16,7 @@ import java.util.function.Consumer;
 public final class HelperVoiceScreen extends Screen {
     private TextFieldWidget commandField;
     private ButtonWidget voiceButton;
-    // Keep the desktop adapter out of this class's type signatures so Android
-    // can safely load the screen even when javax.sound.sampled is unavailable.
+    // Use reflection so Android never resolves the desktop Java Sound adapter.
     private Object voiceInput;
     private final List<String> history = new ArrayList<>();
     private String latestResponse = "Text commands ready.";
@@ -37,16 +36,15 @@ public final class HelperVoiceScreen extends Screen {
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Run"), button -> runCommand())
             .dimensions(centerX - 120, 140, 75, 20).build());
-        voiceButton = this.addDrawableChild(ButtonWidget.builder(
-            Text.literal("Start voice"), button -> toggleVoice())
+        voiceButton = this.addDrawableChild(ButtonWidget.builder(Text.literal("Start voice"), button -> toggleVoice())
             .dimensions(centerX - 40, 140, 105, 20).build());
-        voiceButton.active = true;
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Clear"), button -> {
             history.clear();
             latestResponse = "History cleared.";
         }).dimensions(centerX + 70, 140, 50, 20).build());
+
         if (androidPlatform) {
-            microphoneStatus = "Android voice adapter is not included in this build yet.";
+            microphoneStatus = "Android mic: experimental; requires Vosk Android native libraries.";
         }
         this.setInitialFocus(commandField);
     }
@@ -61,7 +59,6 @@ public final class HelperVoiceScreen extends Screen {
     }
 
     private void toggleVoice() {
-        if (androidPlatform) return;
         try {
             if (voiceInput != null && (boolean) voiceInput.getClass().getMethod("isRunning").invoke(voiceInput)) {
                 voiceInput.getClass().getMethod("close").invoke(voiceInput);
@@ -71,7 +68,10 @@ public final class HelperVoiceScreen extends Screen {
                 return;
             }
 
-            String adapterName = androidPlatform\n                ? "dev.helpervoice.AndroidVoiceInput"\n                : "dev.helpervoice.DesktopVoiceInput";\n            Class<?> adapter = Class.forName(adapterName);
+            String adapterName = androidPlatform
+                ? "dev.helpervoice.AndroidVoiceInput"
+                : "dev.helpervoice.DesktopVoiceInput";
+            Class<?> adapter = Class.forName(adapterName);
             Constructor<?> constructor = adapter.getConstructor(MinecraftClient.class, Consumer.class);
             Consumer<String> listener = message -> {
                 microphoneStatus = message;
@@ -87,6 +87,7 @@ public final class HelperVoiceScreen extends Screen {
                     }
                 }
             };
+
             voiceInput = constructor.newInstance(MinecraftClient.getInstance(), listener);
             boolean started = (boolean) adapter.getMethod("start").invoke(voiceInput);
             if (started) {
@@ -98,7 +99,8 @@ public final class HelperVoiceScreen extends Screen {
             }
         } catch (Throwable error) {
             voiceInput = null;
-            microphoneStatus = (androidPlatform ? "Android" : "Desktop") + " voice adapter unavailable: " + error.getClass().getSimpleName();
+            microphoneStatus = (androidPlatform ? "Android" : "Desktop")
+                + " voice adapter unavailable: " + error.getClass().getSimpleName();
             voiceButton.setMessage(Text.literal("Start voice"));
         }
     }
@@ -143,8 +145,7 @@ public final class HelperVoiceScreen extends Screen {
     public void close() {
         if (voiceInput != null) {
             try {
-                Method close = voiceInput.getClass().getMethod("close");
-                close.invoke(voiceInput);
+                voiceInput.getClass().getMethod("close").invoke(voiceInput);
             } catch (ReflectiveOperationException ignored) { }
             voiceInput = null;
         }
