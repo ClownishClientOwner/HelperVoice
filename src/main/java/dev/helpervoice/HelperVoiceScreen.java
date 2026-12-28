@@ -38,7 +38,7 @@ public final class HelperVoiceScreen extends Screen {
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Run"), button -> runCommand())
             .dimensions(centerX - 120, 140, 75, 20).build());
         voiceButton = this.addDrawableChild(ButtonWidget.builder(
-            Text.literal(androidPlatform ? "Voice unavailable" : "Start voice"), button -> toggleVoice())
+            Text.literal("Start voice"), button -> toggleVoice())
             .dimensions(centerX - 40, 140, 105, 20).build());
         voiceButton.active = true;
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Clear"), button -> {
@@ -98,7 +98,7 @@ public final class HelperVoiceScreen extends Screen {
             }
         } catch (Throwable error) {
             voiceInput = null;
-            microphoneStatus = "Desktop voice adapter unavailable: " + error.getClass().getSimpleName();
+            microphoneStatus = (androidPlatform ? "Android" : "Desktop") + " voice adapter unavailable: " + error.getClass().getSimpleName();
             voiceButton.setMessage(Text.literal("Start voice"));
         }
     }
