@@ -19,7 +19,7 @@ public final class HelperVoiceCommands {
         if (actionResult != null) return actionResult;
 
         if (normalized.equals("help") || normalized.equals("what can you do")) {
-            return "Available: help, time, coordinates, health, give 16 diamonds, give a diamond sword, place stone, set time to day, close. Direct item and block actions currently work in single-player.";
+            return "Try: give 32 oak planks, place a crafting table, summon a cow, check my inventory, set time to day, clear weather, switch to creative, coordinates, health, close. Item, block, and entity lookup uses loaded registries, including modded content. Direct world changes are single-player only.";
         }
         if (normalized.equals("time") || normalized.equals("what time is it in game")) {
             if (client.world == null) return "You are not in a world right now.";
