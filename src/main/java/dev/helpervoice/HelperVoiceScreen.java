@@ -40,7 +40,7 @@ public final class HelperVoiceScreen extends Screen {
         voiceButton = this.addDrawableChild(ButtonWidget.builder(
             Text.literal(androidPlatform ? "Voice unavailable" : "Start voice"), button -> toggleVoice())
             .dimensions(centerX - 40, 140, 105, 20).build());
-        voiceButton.active = !androidPlatform;
+        voiceButton.active = true;
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Clear"), button -> {
             history.clear();
             latestResponse = "History cleared.";
@@ -71,7 +71,7 @@ public final class HelperVoiceScreen extends Screen {
                 return;
             }
 
-            Class<?> adapter = Class.forName("dev.helpervoice.DesktopVoiceInput");
+            String adapterName = androidPlatform\n                ? "dev.helpervoice.AndroidVoiceInput"\n                : "dev.helpervoice.DesktopVoiceInput";\n            Class<?> adapter = Class.forName(adapterName);
             Constructor<?> constructor = adapter.getConstructor(MinecraftClient.class, Consumer.class);
             Consumer<String> listener = message -> {
                 microphoneStatus = message;
