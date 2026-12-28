@@ -7,21 +7,28 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public final class HelperVoiceScreen extends Screen {
     private TextFieldWidget commandField;
     private ButtonWidget voiceButton;
-    private DesktopVoiceInput voiceInput;
+    // Keep the desktop adapter out of this class's type signatures so Android
+    // can safely load the screen even when javax.sound.sampled is unavailable.
+    private Object voiceInput;
     private final List<String> history = new ArrayList<>();
-    private String latestResponse = "Text commands ready. Voice recognition needs a local Vosk model.";
+    private String latestResponse = "Text commands ready.";
     private String microphoneStatus = "Microphone: off";
+    private boolean androidPlatform;
 
     public HelperVoiceScreen() { super(Text.literal("HelperVoice")); }
 
     @Override
     protected void init() {
+        androidPlatform = isAndroid();
         int centerX = this.width / 2;
         commandField = new TextFieldWidget(this.textRenderer, centerX - 120, 112, 240, 20, Text.literal("Type a command"));
         commandField.setMaxLength(160);
@@ -30,34 +37,69 @@ public final class HelperVoiceScreen extends Screen {
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Run"), button -> runCommand())
             .dimensions(centerX - 120, 140, 75, 20).build());
-        voiceButton = this.addDrawableChild(ButtonWidget.builder(Text.literal("Start voice"), button -> toggleVoice())
+        voiceButton = this.addDrawableChild(ButtonWidget.builder(
+            Text.literal(androidPlatform ? "Voice unavailable" : "Start voice"), button -> toggleVoice())
             .dimensions(centerX - 40, 140, 105, 20).build());
+        voiceButton.active = !androidPlatform;
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Clear"), button -> {
             history.clear();
             latestResponse = "History cleared.";
         }).dimensions(centerX + 70, 140, 50, 20).build());
+        if (androidPlatform) {
+            microphoneStatus = "Android voice adapter is not included in this build yet.";
+        }
         this.setInitialFocus(commandField);
     }
 
-    private void toggleVoice() {
-        if (voiceInput != null && voiceInput.isRunning()) {
-            voiceInput.close();
-            microphoneStatus = "Microphone: off";
-            voiceButton.setMessage(Text.literal("Start voice"));
-            return;
+    private static boolean isAndroid() {
+        try {
+            Class.forName("android.os.Build", false, HelperVoiceScreen.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException ignored) {
+            return false;
         }
-        voiceInput = new DesktopVoiceInput(MinecraftClient.getInstance(), message -> {
-            microphoneStatus = message;
-            latestResponse = message;
-            history.add(message);
-            while (history.size() > 8) history.remove(0);
-            if (voiceButton != null && voiceInput != null && !voiceInput.isRunning()) {
+    }
+
+    private void toggleVoice() {
+        if (androidPlatform) return;
+        try {
+            if (voiceInput != null && (boolean) voiceInput.getClass().getMethod("isRunning").invoke(voiceInput)) {
+                voiceInput.getClass().getMethod("close").invoke(voiceInput);
+                voiceInput = null;
+                microphoneStatus = "Microphone: off";
+                voiceButton.setMessage(Text.literal("Start voice"));
+                return;
+            }
+
+            Class<?> adapter = Class.forName("dev.helpervoice.DesktopVoiceInput");
+            Constructor<?> constructor = adapter.getConstructor(MinecraftClient.class, Consumer.class);
+            Consumer<String> listener = message -> {
+                microphoneStatus = message;
+                latestResponse = message;
+                history.add(message);
+                while (history.size() > 8) history.remove(0);
+                if (voiceButton != null && voiceInput != null) {
+                    try {
+                        boolean active = (boolean) voiceInput.getClass().getMethod("isRunning").invoke(voiceInput);
+                        if (!active) voiceButton.setMessage(Text.literal("Start voice"));
+                    } catch (ReflectiveOperationException ignored) {
+                        voiceButton.setMessage(Text.literal("Start voice"));
+                    }
+                }
+            };
+            voiceInput = constructor.newInstance(MinecraftClient.getInstance(), listener);
+            boolean started = (boolean) adapter.getMethod("start").invoke(voiceInput);
+            if (started) {
+                microphoneStatus = "Listening for “Hey HelperVoice”";
+                voiceButton.setMessage(Text.literal("Stop voice"));
+            } else {
+                voiceInput = null;
                 voiceButton.setMessage(Text.literal("Start voice"));
             }
-        });
-        if (voiceInput.start()) {
-            microphoneStatus = "Listening for wake phrase";
-            voiceButton.setMessage(Text.literal("Stop voice"));
+        } catch (Throwable error) {
+            voiceInput = null;
+            microphoneStatus = "Desktop voice adapter unavailable: " + error.getClass().getSimpleName();
+            voiceButton.setMessage(Text.literal("Start voice"));
         }
     }
 
@@ -100,7 +142,10 @@ public final class HelperVoiceScreen extends Screen {
     @Override
     public void close() {
         if (voiceInput != null) {
-            voiceInput.close();
+            try {
+                Method close = voiceInput.getClass().getMethod("close");
+                close.invoke(voiceInput);
+            } catch (ReflectiveOperationException ignored) { }
             voiceInput = null;
         }
         super.close();
