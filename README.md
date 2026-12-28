@@ -1,22 +1,34 @@
 # HelperVoice
 
-Offline-first voice assistant project for Minecraft Java Edition 1.21.11 (Fabric), planned for desktop and Android-based Java launchers.
+Offline-first voice assistant for Minecraft Java Edition 1.21.11 (Fabric), targeting desktop and Android-based Java launchers.
 
-## Current implementation
+## Implemented prototype features
 
 - Fabric client mod entrypoint and `/helpervoice` command.
-- Prototype assistant screen with a command input and short history.
+- Assistant screen with a command field and short history.
 - Local text commands: `help`, `time`, `coordinates`, and `health`.
-- No cloud API or network service is used by these text features.
+- Desktop microphone capture using Vosk offline speech recognition.
+- Wake phrase: `Hey HelperVoice`; the phrase must be spoken before a command.
+- Recognition model is read from `config/helpervoice/model`. Recognition itself does not call a cloud API.
 
-## Not implemented yet
+## Install an offline model
 
-Microphone capture, the `Hey HelperVoice` wake phrase, offline speech-to-text, spoken responses, and Android audio integration are not implemented. The current screen is a functional text-command prototype, not a finished voice assistant.
+1. Download a Vosk English model before going offline.
+2. Extract the model so its files are directly inside `config/helpervoice/model`.
+3. Grant microphone permission to the launcher/host application.
+4. Open `/helpervoice` and press **Start voice**.
+
+The model is not bundled in the mod JAR because model files are large. Internet is only needed if you choose to download a model; speech recognition after installation is local.
+
+## Platform status
+
+- **Desktop:** initial Java Sound microphone adapter is included.
+- **Android:** not implemented yet. Android launchers need an Android `AudioRecord` adapter and Android-packaged Vosk native libraries. The desktop Java Sound adapter is not used on Android. Microphone permission must be granted by the launcher/Android system.
 
 ## Build
 
 Requires Java 21 and Gradle 8.14 or compatible. Run `gradle build`; the mod JAR is in `build/libs/`.
 
-## Planned voice architecture
+## Not implemented yet
 
-Speech recognition will run locally using a downloadable model stored under the HelperVoice config directory. A model must be installed before offline recognition can work. Desktop and Android audio capture will use separate adapters because Java desktop audio APIs are not consistently available in Android launchers. Android microphone permission must be granted by the launcher/Android system.
+Android microphone support, spoken text-to-speech responses, a feminine voice selection setting, custom commands, and continuous wake-word tuning still need work.
