@@ -16,7 +16,7 @@ public final class HelperVoiceCommands {
         MinecraftClient client = MinecraftClient.getInstance();
 
         if (normalized.equals("help") || normalized.equals("what can you do")) {
-            return "Available: help, time, coordinates, health, close. Voice input is not connected yet.";
+            return "Available: help, time, coordinates, health, close. Say “Hey HelperVoice” before a spoken command.";
         }
         if (normalized.equals("time") || normalized.equals("what time is it in game")) {
             if (client.world == null) return "You are not in a world right now.";
