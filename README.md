@@ -1,19 +1,22 @@
 # HelperVoice
 
-An offline-first voice assistant project for Minecraft Java Edition 1.21.11 (Fabric), intended to support desktop and Android-based Java launchers.
+Offline-first voice assistant project for Minecraft Java Edition 1.21.11 (Fabric), planned for desktop and Android-based Java launchers.
 
-## Current status
+## Current implementation
 
-This repository currently contains the initial Fabric client project, a placeholder UI, and a GitHub Actions build workflow. **Voice capture, wake-word detection, speech recognition, text-to-speech, and Android microphone integration are not implemented yet.** Do not treat this prototype as a working voice assistant.
+- Fabric client mod entrypoint and `/helpervoice` command.
+- Prototype assistant screen with a command input and short history.
+- Local text commands: `help`, `time`, `coordinates`, and `health`.
+- No cloud API or network service is used by these text features.
+
+## Not implemented yet
+
+Microphone capture, the `Hey HelperVoice` wake phrase, offline speech-to-text, spoken responses, and Android audio integration are not implemented. The current screen is a functional text-command prototype, not a finished voice assistant.
 
 ## Build
 
-- Java 21
-- Run `./gradlew build` (or `gradlew.bat build` on Windows)
-- The mod JAR is written to `build/libs/`.
+Requires Java 21 and Gradle 8.14 or compatible. Run `gradle build`; the mod JAR is in `build/libs/`.
 
-In Minecraft, run `/helpervoice` to open the prototype screen.
+## Planned voice architecture
 
-## Compatibility plan
-
-The voice layer will be designed behind platform-specific audio adapters. Desktop and Android microphone support must be tested independently; offline recognition will require a locally installed/downloaded speech model and must not require an API key or internet connection during use.
+Speech recognition will run locally using a downloadable model stored under the HelperVoice config directory. A model must be installed before offline recognition can work. Desktop and Android audio capture will use separate adapters because Java desktop audio APIs are not consistently available in Android launchers. Android microphone permission must be granted by the launcher/Android system.
