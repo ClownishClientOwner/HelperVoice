@@ -8,6 +8,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
@@ -46,7 +47,7 @@ public final class HelperVoiceActions {
             var playerId = client.player.getUuid();
             server.execute(() -> {
                 ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
-                if (player != null) player.getServerWorld().setTimeOfDay(1000L);
+                if (player != null) ((ServerWorld) player.getWorld()).setTimeOfDay(1000L);
             });
             return "Setting the in-game time to day.";
         }
@@ -55,7 +56,7 @@ public final class HelperVoiceActions {
             var playerId = client.player.getUuid();
             server.execute(() -> {
                 ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
-                if (player != null) player.getServerWorld().setWeather(0, 6000, false, false);
+                if (player != null) ((ServerWorld) player.getWorld()).setWeather(0, 6000, false, false);
             });
             return "Clearing the weather.";
         }
@@ -131,8 +132,8 @@ public final class HelperVoiceActions {
             var playerId = client.player.getUuid();
             server.execute(() -> {
                 ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
-                if (player != null && player.getServerWorld().getWorldBorder().contains(target)) {
-                    player.getServerWorld().setBlockState(target, block.getDefaultState());
+                if (player != null && ((ServerWorld) player.getWorld()).getWorldBorder().contains(target)) {
+                    ((ServerWorld) player.getWorld()).setBlockState(target, block.getDefaultState());
                 }
             });
             return "Placing " + blockName + ".";
@@ -149,10 +150,10 @@ public final class HelperVoiceActions {
             server.execute(() -> {
                 ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
                 if (player != null) {
-                    Entity entity = type.create(player.getServerWorld());
+                    Entity entity = type.create(((ServerWorld) player.getWorld()));
                     if (entity != null) {
                         entity.refreshPositionAndAngles(player.getX() + 1.5, player.getY(), player.getZ(), player.getYaw(), 0);
-                        player.getServerWorld().spawnEntity(entity);
+                        ((ServerWorld) player.getWorld()).spawnEntity(entity);
                     }
                 }
             });
@@ -168,7 +169,7 @@ public final class HelperVoiceActions {
             ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
             if (player != null) player.changeGameMode(mode);
         });
-        return "Switching to " + mode.getName() + " mode.";
+        return "Switching to " + mode.getId() + " mode.";
     }
 
     private static boolean isOneOf(String input, String... choices) {
