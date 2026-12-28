@@ -5,6 +5,7 @@
   "name": "HelperVoice",
   "description": "An offline-first voice assistant framework for Minecraft Java Edition.",
   "authors": ["ClownishClientOwner"],
+  "icon": "icon.png",
   "environment": "client",
   "entrypoints": { "client": ["dev.helpervoice.HelperVoiceClient"] },
   "depends": {
