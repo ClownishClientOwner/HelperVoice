@@ -15,8 +15,11 @@ public final class HelperVoiceCommands {
         String normalized = command.toLowerCase(Locale.ROOT);
         MinecraftClient client = MinecraftClient.getInstance();
 
+        String actionResult = HelperVoiceActions.tryExecute(command);
+        if (actionResult != null) return actionResult;
+
         if (normalized.equals("help") || normalized.equals("what can you do")) {
-            return "Available: help, time, coordinates, health, close. Say “Hey HelperVoice” before a spoken command.";
+            return "Available: help, time, coordinates, health, give 16 diamonds, give a diamond sword, place stone, set time to day, close. Direct item and block actions currently work in single-player.";
         }
         if (normalized.equals("time") || normalized.equals("what time is it in game")) {
             if (client.world == null) return "You are not in a world right now.";
