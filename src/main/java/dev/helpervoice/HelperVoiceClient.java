@@ -17,7 +17,7 @@ public final class HelperVoiceClient implements ClientModInitializer {
                     return 1;
                 })
                 .then(literal("status").executes(context -> {
-                    context.getSource().sendFeedback(Text.literal("HelperVoice prototype is loaded. Voice recognition is not connected yet."));
+                    context.getSource().sendFeedback(Text.literal("HelperVoice is loaded. Open the assistant with /helpervoice."));
                     return 1;
                 }))));
     }
